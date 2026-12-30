@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08172e">
+<title>EthioCampus Academy</title>
+<style>
+:root{--navy:#08172e;--navy2:#102747;--gold:#e8b84d;--ink:#f6f3eb;--muted:#b7c2d2;--panel:#122943;--line:#29425e}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(160deg,#071326,#0c203b 55%,#08172e);color:var(--ink);font-family:system-ui,-apple-system,'Noto Sans Ethiopic',sans-serif;min-height:100vh}
+header{padding:22px 18px 15px;position:sticky;top:0;background:#08172eee;backdrop-filter:blur(14px);z-index:3;border-bottom:1px solid #ffffff12}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border:1.5px solid var(--gold);border-radius:14px;display:grid;place-items:center;color:var(--gold);font-size:23px;font-weight:900}
+.brand h1{font-size:17px;margin:0}
+.brand small{color:var(--muted)}
+.top{display:flex;justify-content:space-between;align-items:center}
+.lang{border:1px solid var(--gold);background:transparent;color:var(--gold);padding:8px 12px;border-radius:20px;font-weight:700}
+.wrap{padding:18px 16px 96px;max-width:760px;margin:auto}
+.hero{padding:23px;border:1px solid #d7a83e55;border-radius:22px;background:linear-gradient(135deg,#17385b,#10223d 75%);position:relative;overflow:hidden}
+.hero:after{content:'ECE';position:absolute;right:5px;bottom:-20px;font-size:100px;font-weight:900;color:#ffffff08}
+.eyebrow{color:var(--gold);font-size:12px;letter-spacing:1.5px;font-weight:800}
+.hero h2{font-size:25px;line-height:1.2;margin:9px 0}
+.hero p{color:#c6d2df;max-width:390px;font-size:14px}
+.goldbtn{background:var(--gold);border:0;color:#14233a;padding:11px 16px;border-radius:12px;font-weight:800}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:23px 2px 12px}
+.sectionhead h3{margin:0;font-size:18px}
+.muted{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.tile,.item{background:linear-gradient(145deg,#173451,#10243c);border:1px solid var(--line);border-radius:16px;padding:15px;min-height:116px}
+.tile .ico{font-size:25px}
+.tile b{display:block;margin:9px 0 3px}
+.tile small{color:var(--muted);line-height:1.35}
+.search{width:100%;background:#10243c;border:1px solid var(--line);border-radius:13px;padding:13px;color:white;font-size:15px;margin:15px 0}
+.list{display:grid;gap:9px}
+.item{min-height:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px}
+.item b{font-size:14px}
+.item small{display:block;color:var(--muted);margin-top:4px}
+.arrow{color:var(--gold);font-size:20px}
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#08172ef2;border-top:1px solid #ffffff20;display:flex;justify-content:flex-start;gap:4px;overflow-x:auto;padding:9px 8px calc(9px + env(safe-area-inset-bottom));backdrop-filter:blur(15px);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;color:#9eafc3;background:none;border:0;font-size:11px;display:grid;gap:3px;justify-items:center;min-width:64px;padding:2px 4px}
+.tab span{font-size:20px}
+.tab.active{color:var(--gold)}
+.page{display:none}
+.page.active{display:block}
+.notice{border:1px solid #d7a83e55;background:#d7a83e12;padding:13px;border-radius:13px;color:#e9d9b4;font-size:13px;margin-top:14px}
+.footer{text-align:center;color:#8192a8;font-size:11px;margin:28px 0 8px}
+.pill{display:inline-block;color:var(--gold);border:1px solid #d7a83e66;border-radius:30px;padding:4px 9px;font-size:11px}
+.back{background:none;border:0;color:var(--gold);padding:0 0 14px;font-size:14px}
+.detail{background:#122943;border:1px solid var(--line);border-radius:16px;padding:17px;line-height:1.6}
+.detail h3{margin-top:0}
+.question{font-size:17px;line-height:1.5}
+.answer{display:block;width:100%;text-align:left;background:#183654;color:white;border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0}
+.answer.correct{border-color:#55c78a;background:#164432}
+.answer.wrong{border-color:#e28a75;background:#4a2929}
+.note-card{background:#122943;border:1px solid var(--line);border-radius:15px;padding:15px;margin:9px 0}
+.note-card h4{margin:0 0 7px;color:var(--gold)}
+.note-card p{margin:6px 0;line-height:1.55;font-size:14px}
+.field{width:100%;background:#10243c;border:1px solid var(--line);border-radius:12px;padding:12px;color:white;font:inherit;margin:7px 0}
+.chatbox{min-height:110px;max-height:330px;overflow:auto;background:#0d2038;border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.bubble{padding:10px 12px;border-radius:12px;margin:7px 0;line-height:1.5;font-size:14px}
+.bubble.bot{background:#183654}
+.profile-card{background:linear-gradient(145deg,#17385b,#10243c);border:1px solid #d7a83e55;border-radius:17px;padding:16px;margin:12px 0}
+.statgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:#10243c;border:1px solid var(--line);border-radius:13px;padding:12px 8px;text-align:center}
+.stat strong{display:block;color:var(--gold);font-size:21px}
+.stat small{font-size:10px;color:var(--muted)}
+.progressbar{height:9px;background:#263d57;border-radius:9px;overflow:hidden;margin:9px 0}
+.progressbar span{display:block;height:100%;width:0;background:var(--gold);border-radius:9px}
+.saved-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;border-bottom:1px solid var(--line)}
+.pdf-frame{width:100%;height:65vh;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:12px}
+.file-card{background:#122943;border:1px solid var(--line);border-radius:14px;padding:13px;margin:9px 0}
+.file-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.auth-switch{display:flex;gap:8px;margin:10px 0}
+.auth-switch button{flex:1}
+.softbtn{background:#183654;color:#f6f3eb;border:1px solid #35516e;padding:9px 12px;border-radius:10px;font-weight:700}
+.admin-stat{background:#10243c;border:1px solid var(--line);padding:13px;border-radius:12px}
+.admin-stat b{display:block;color:var(--gold);font-size:22px}
+.danger-note{border-color:#b77b56;background:#633b251c;color:#f0c7a7}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">
+      <div class="logo">ECE</div>
+      <div>
+        <h1>EthioCampus Academy</h1>
+        <small id="tagline">Learn • Practice • Succeed</small>
+      </div>
+    </div>
+    <button class="lang" id="lang" onclick="toggleLang()">አማ</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="home" class="page active">
+    <div class="hero">
+      <div class="eyebrow" id="welcomeTag">YOUR LEARNING SPACE</div>
+      <h2 id="welcome">Build your future with knowledge.</h2>
+      <p id="welcomeText">Study resources, practice tools and university guidance — together in one place.</p>
+      <button class="goldbtn" onclick="showPage('courses')" id="explore">Explore courses →</button>
+    </div>
+    <div class="sectionhead"><h3 id="quick">Quick access</h3><span class="muted">ETHIOPIA</span></div>
+    <div class="grid" id="quickgrid"></div>
+    <div class="sectionhead"><h3 id="toolsTitle">Study tools</h3></div>
+    <div class="grid">
+      <div class="tile" onclick="showPage('tools')"><div class="ico">🧠</div><b>Flashcards &amp; Quiz</b><small>Review and test what you know</small></div>
+      <div class="tile" onclick="showPage('universities')"><div class="ico">🏛️</div><b>Universities</b><small>Explore Ethiopian institutions</small></div>
+      <div class="tile" onclick="showPage('notes')"><div class="ico">📚</div><b>Study Notes</b><small>Offline revision notes</small></div>
+      <div class="tile" onclick="showPage('tutor')"><div class="ico">🤖</div><b>Study Tutor</b><small>Guided topic explanations</small></div>
+      <div class="tile" onclick="showPage('profile')"><div class="ico">👤</div><b>My Profile</b><small>Track your study progress</small></div>
+      <div class="tile" onclick="showPage('pdfs')"><div class="ico">📄</div><b>PDF Library</b><small>Open your course PDFs</small></div>
+    </div>
+    <div class="notice" id="offlineNotice">Offline-ready shell. Downloaded learning files can be added for offline study.</div>
+  </section>
+
+  <section id="courses" class="page">
+    <div class="sectionhead"><h3 id="coursesTitle">Learning packages</h3><span class="pill">COURSES</span></div>
+    <input class="search" id="courseSearch" placeholder="Search courses or packages…">
+    <div class="list" id="packageList"></div>
+  </section>
+
+  <section id="universities" class="page">
+    <div class="sectionhead"><h3 id="uniTitle">Ethiopian Universities</h3><span class="pill">DIRECTORY</span></div>
+    <input class="search" id="uniSearch" placeholder="Search university…">
+    <div class="list" id="uniList"></div>
+  </section>
+
+  <section id="tools" class="page">
+    <div class="sectionhead"><h3 id="toolsHeading">Study tools</h3></div>
+    <div class="detail" id="toolbox">
+      <span class="pill">QUICK QUIZ</span>
+      <p class="question" id="question">Which quantity is measured in volts?</p>
+      <div id="answers"></div>
+      <p class="muted" id="feedback">Choose an answer to check your understanding.</p>
+      <button class="goldbtn" onclick="nextQuestion()" id="next">Next question</button>
+    </div>
+    <div class="sectionhead"><h3>Flashcard</h3></div>
+    <div class="detail" onclick="flipCard()">
+      <span class="pill">TAP TO FLIP</span>
+      <p id="flash">What does ECE stand for?</p>
+      <p class="muted" id="flashHint">Tap this card to reveal the answer.</p>
+    </div>
+  </section>
+
+  <section id="notes" class="page">
+    <div class="sectionhead"><h3 id="notesTitle">Offline Study Notes</h3><span class="pill">LEARN</span></div>
+    <input class="search" id="noteSearch" placeholder="Search notes…">
+    <div id="notesList"></div>
+    <div class="notice">Starter revision notes are stored inside the app. More course-specific notes and PDFs can be added in future updates.</div>
+  </section>
+
+  <section id="tutor" class="page">
+    <div class="sectionhead"><h3 id="tutorTitle">Study Tutor</h3><span class="pill">OFFLINE GUIDE</span></div>
+    <div class="notice" id="tutorNotice">This is an offline study guide with prepared explanations, not a live AI service.</div>
+    <div class="detail">
+      <b>Choose a topic to study</b>
+      <select class="field" id="tutorTopic">
+        <option value="ohm">Ohm’s Law</option>
+        <option value="newton">Newton’s Second Law</option>
+        <option value="thermo">First Law of Thermodynamics</option>
+        <option value="signals">LTI Systems</option>
+      </select>
+      <button class="goldbtn" onclick="askTutor()" id="askTutorBtn">Explain topic</button>
+      <div class="chatbox" id="tutorAnswer">
+        <div class="bubble bot">Select a topic, then tap Explain topic.</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="profile" class="page">
+    <div class="sectionhead"><h3 id="profileTitle">Student Profile</h3><span class="pill">MY LEARNING</span></div>
+    <div class="profile-card">
+      <div class="eyebrow">WELCOME</div>
+      <h2 id="profileGreeting" style="margin:8px 0 3px">Student</h2>
+      <p class="muted" id="profileSubtitle">Your learning activity on this device</p>
+      <div class="statgrid">
+        <div class="stat"><strong id="statAttempts">0</strong><small>QUIZ TRIES</small></div>
+        <div class="stat"><strong id="statCorrect">0</strong><small>CORRECT</small></div>
+        <div class="stat"><strong id="statSaved">0</strong><small>SAVED NOTES</small></div>
+      </div>
+      <p class="muted" style="margin-top:15px">Quiz accuracy</p>
+      <div class="progressbar"><span id="progressFill"></span></div>
+      <b id="progressText">0%</b>
+    </div>
+    <div class="detail">
+      <h3 id="editProfileTitle">Edit local profile</h3>
+      <label for="studentName" class="muted">Display name</label>
+      <input class="field" id="studentName" maxlength="40" placeholder="Enter your display name">
+      <label for="studyLevel" class="muted">Study level</label>
+      <select class="field" id="studyLevel">
+        <option>University</option>
+        <option>Freshman</option>
+        <option>ECE</option>
+        <option>Grade 9–12</option>
+        <option>Other</option>
+      </select>
+      <button class="goldbtn" onclick="saveProfile()" id="saveProfileBtn">Save profile</button>
+      <p class="muted" id="profilePrivacy">This profile stays on this device. It is not an online account or secure sign-in.</p>
+    </div>
+    <div class="sectionhead"><h3 id="savedNotesTitle">Saved study notes</h3></div>
+    <div class="detail" id="savedNotesList"><p class="muted">No saved notes yet.</p></div>
+  </section>
+
+  <section id="pdfs" class="page">
+    <div class="sectionhead"><h3 id="pdfTitle">My PDF Library</h3><span class="pill">ON DEVICE</span></div>
+    <div class="detail">
+      <p id="pdfIntro">Choose a PDF from your phone to read it inside the app. The selected file is opened locally.</p>
+      <input class="field" id="pdfPicker" type="file" accept="application/pdf,.pdf">
+      <p class="muted">PDF files are not uploaded to a server. Select the file again after restarting the app.</p>
+    </div>
+    <div class="sectionhead"><h3>Recently opened</h3></div>
+    <div id="pdfList"></div>
+    <div id="pdfViewer"></div>
+  </section>
+
+  <section id="account" class="page">
+    <div class="sectionhead"><h3>Student Account</h3><span class="pill">LOCAL DEMO</span></div>
+    <div class="notice danger-note">Prototype account only: this app does not connect to a school server. Do not reuse another account's password. A real secure account needs a backend service.</div>
+    <div class="detail">
+      <div class="auth-switch">
+        <button class="softbtn" onclick="setAuthMode('register')">Register</button>
+        <button class="softbtn" onclick="setAuthMode('login')">Log in</button>
+      </div>
+      <div id="authForm">
+        <label class="muted">Full name</label>
+        <input class="field" id="authName" maxlength="50" placeholder="Your name">
+        <label class="muted">Email</label>
+        <input class="field" id="authEmail" type="email" maxlength="100" placeholder="name@example.com">
+        <label class="muted">Password</label>
+        <input class="field" id="authPassword" type="password" minlength="8" placeholder="At least 8 characters">
+        <label class="muted" id="confirmLabel">Confirm password</label>
+        <input class="field" id="authConfirm" type="password" minlength="8" placeholder="Re-enter password">
+        <button class="goldbtn" id="authSubmit" onclick="submitAuth()">Create local account</button>
+        <p class="muted" id="authMessage" aria-live="polite"></p>
+      </div>
+      <div id="signedInPanel" hidden>
+        <h3 id="signedInName">Welcome</h3>
+        <p class="muted" id="signedInEmail"></p>
+        <button class="softbtn" onclick="showPage('admin')">Open admin preview</button>
+        <button class="softbtn" onclick="logoutLocal()">Log out</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="admin" class="page">
+    <div class="sectionhead"><h3>Admin Dashboard</h3><span class="pill">PREVIEW</span></div>
+    <div class="notice danger-note">Demo preview only. This is not protected by server-side permissions and must not manage real student records.</div>
+    <div class="grid">
+      <div class="admin-stat"><b id="adminStudents">0</b><small>Local demo accounts</small></div>
+      <div class="admin-stat"><b id="adminCourses">0</b><small>Course packages</small></div>
+      <div class="admin-stat"><b id="adminNotes">0</b><small>Study notes</small></div>
+      <div class="admin-stat"><b id="adminAnnouncements">0</b><small>Demo announcements</small></div>
+    </div>
+    <div class="sectionhead"><h3>Course management preview</h3></div>
+    <div class="detail">
+      <label class="muted">New course title (preview only)</label>
+      <input class="field" id="adminCourseTitle" maxlength="70" placeholder="Course title">
+      <button class="goldbtn" onclick="addDemoCourse()">Add to demo list</button>
+      <div id="adminCourseList"></div>
+    </div>
+    <div class="sectionhead"><h3>Announcements preview</h3></div>
+    <div class="detail">
+      <textarea class="field" id="adminAnnouncement" rows="3" maxlength="300" placeholder="Write an announcement"></textarea>
+      <button class="goldbtn" onclick="addDemoAnnouncement()">Publish preview</button>
+      <div id="adminAnnouncementList"></div>
+      <p class="muted">Changes stay on this device and are not sent to students.</p>
+    </div>
+  </section>
+
+  <section id="settings" class="page">
+    <div class="sectionhead"><h3 id="settingsTitle">Settings</h3></div>
+    <div class="item">
+      <div><b>Language / ቋንቋ</b><small>English and Amharic</small></div>
+      <button class="lang" onclick="toggleLang()">EN / አማ</button>
+    </div>
+    <div class="item">
+      <div><b>Offline learning</b><small>App shell works without internet</small></div>
+      <span class="pill">READY</span>
+    </div>
+    <div class="detail" style="margin-top:12px">
+      <b>About EthioCampus Academy</b>
+      <p class="muted">An independent learning companion for Ethiopian students. Profile and quiz progress are stored locally on this device.</p>
+      <p>Developed by Minas Mulusew</p>
+      <p>Telegram: @lifesoftechnology</p>
+    </div>
+  </section>
+
+  <section id="detail" class="page">
+    <button class="back" onclick="showPage('courses')">← Back</button>
+    <div class="detail" id="detailContent"></div>
+  </section>
+
+  <div class="footer">Developed with care by Minas Mulusew<br>EthioCampus Academy © 2026 · @lifesoftechnology</div>
+</main>
+
+<nav class="tabs">
+  <button class="tab active" data-page="home" onclick="showPage('home')"><span>⌂</span><b id="navHome">Home</b></button>
+  <button class="tab" data-page="courses" onclick="showPage('courses')"><span>▤</span><b id="navCourses">Courses</b></button>
+  <button class="tab" data-page="universities" onclick="showPage('universities')"><span>🏛</span><b id="navUni">Universities</b></button>
+  <button class="tab" data-page="tools" onclick="showPage('tools')"><span>✧</span><b id="navTools">Tools</b></button>
+  <button class="tab" data-page="notes" onclick="showPage('notes')"><span>📚</span><b id="navNotes">Notes</b></button>
+  <button class="tab" data-page="pdfs" onclick="showPage('pdfs')"><span>📄</span><b id="navPdfs">PDFs</b></button>
+  <button class="tab" data-page="profile" onclick="showPage('profile')"><span>👤</span><b id="navProfile">Profile</b></button>
+  <button class="tab" data-page="account" onclick="showPage('account')"><span>🔐</span><b>Account</b></button>
+  <button class="tab" data-page="settings" onclick="showPage('settings')"><span>⚙</span><b id="navSettings">Settings</b></button>
+</nav>
+
+<script>
+let lang='en',catalog={packages:[]},universities={universities:[]};
+const $=id=>document.getElementById(id);
+const words={
+  en:{tagline:'Learn • Practice • Succeed',welcomeTag:'YOUR LEARNING SPACE',welcome:'Build your future with knowledge.',welcomeText:'Study resources, practice tools and university guidance — together in one place.',explore:'Explore courses →',quick:'Quick access',toolsTitle:'Study tools',coursesTitle:'Learning packages',uniTitle:'Ethiopian Universities',toolsHeading:'Study tools',settingsTitle:'Settings',home:'Home',courses:'Courses',universities:'Universities',tools:'Tools',settings:'Settings',notes:'Notes',profile:'Profile',pdfs:'PDFs',search:'Search…'},
+  am:{tagline:'ተማር • ተለማመድ • ተሳካ',welcomeTag:'የትምህርት ቦታህ',welcome:'ወደፊትህን በእውቀት ገንባ።',welcomeText:'የትምህርት መርጃዎች፣ ልምምዶችና የዩኒቨርሲቲ መረጃዎች በአንድ ቦታ።',explore:'ትምህርቶችን ክፈት →',quick:'ፈጣን መዳረሻ',toolsTitle:'የትምህርት መሳሪያዎች',coursesTitle:'የትምህርት ፓኬጆች',uniTitle:'የኢትዮጵያ ዩኒቨርሲቲዎች',toolsHeading:'የትምህርት መሳሪያዎች',settingsTitle:'ቅንብሮች',home:'ቤት',courses:'ትምህርቶች',universities:'ዩኒቨርሲቲ',tools:'መሳሪያዎች',settings:'ቅንብሮች',notes:'ማስታወሻዎች',profile:'መገለጫ',pdfs:'PDF',search:'ፈልግ…'}
+};
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function showPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  $(p).classList.add('active');
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
+  window.scrollTo(0,0);
+}
+
+function toggleLang(){
+  lang=lang==='en'?'am':'en';
+  $('lang').textContent=lang==='en'?'አማ':'EN';
+  const w=words[lang];
+  $('tagline').textContent=w.tagline;
+  $('welcomeTag').textContent=w.welcomeTag;
+  $('welcome').textContent=w.welcome;
+  $('welcomeText').textContent=w.welcomeText;
+  $('explore').textContent=w.explore;
+  $('quick').textContent=w.quick;
+  $('toolsTitle').textContent=w.toolsTitle;
+  $('coursesTitle').textContent=w.coursesTitle;
+  $('uniTitle').textContent=w.uniTitle;
+  $('toolsHeading').textContent=w.toolsHeading;
+  $('settingsTitle').textContent=w.settingsTitle;
+  $('navHome').textContent=w.home;
+  $('navCourses').textContent=w.courses;
+  $('navUni').textContent=w.universities;
+  $('navTools').textContent=w.tools;
+  $('navSettings').textContent=w.settings;
+  if($('navNotes'))$('navNotes').textContent=w.notes;
+  if($('navProfile'))$('navProfile').textContent=w.profile;
+  if($('navPdfs'))$('navPdfs').textContent=w.pdfs;
+  if($('profileTitle'))$('profileTitle').textContent=lang==='en'?'Student Profile':'የተማሪ መገለጫ';
+  if($('editProfileTitle'))$('editProfileTitle').textContent=lang==='en'?'Edit local profile':'የአካባቢያዊ መገለጫ አስተካክል';
+  if($('saveProfileBtn'))$('saveProfileBtn').textContent=lang==='en'?'Save profile':'መገለጫ አስቀምጥ';
+  if($('savedNotesTitle'))$('savedNotesTitle').textContent=lang==='en'?'Saved study notes':'የተቀመጡ ማስታወሻዎች';
+  if($('profilePrivacy'))$('profilePrivacy').textContent=lang==='en'?'This profile stays on this device. It is not an online account or secure sign-in.':'ይህ መገለጫ በዚህ ስልክ ላይ ብቻ ይቀመጣል። የኦንላይን አካውንት ወይም ደህንነቱ የተጠበቀ መግቢያ አይደለም።';
+  if($('notesTitle'))$('notesTitle').textContent=lang==='en'?'Offline Study Notes':'የትምህርት ማስታወሻዎች';
+  if($('pdfTitle'))$('pdfTitle').textContent=lang==='en'?'My PDF Library':'የእኔ PDF ቤተ-መጻሕፍት';
+  if($('pdfIntro'))$('pdfIntro').textContent=lang==='en'?'Choose a PDF from your phone to read it inside the app. The selected file is opened locally.':'ከስልክህ PDF ፋይል ምረጥና በአፑ ውስጥ አንብብ። ፋይሉ በስልክህ ላይ ብቻ ይከፈታል።';
+  if($('tutorTitle'))$('tutorTitle').textContent=lang==='en'?'Study Tutor':'የትምህርት አጋዥ';
+  if($('noteSearch'))$('noteSearch').placeholder=lang==='en'?'Search notes…':'ማስታወሻ ፈልግ…';
+  renderNotes($('noteSearch')?.value||'');
+  renderProfile();
+}
+
+function packageTitle(p){return p.shortName||p.name||p.id}
+
+function renderPackages(q=''){
+  const arr=(catalog.packages||[]).filter(p=>(p.name+' '+(p.description||'')+' '+(p.shortName||'')).toLowerCase().includes(q.toLowerCase()));
+  $('packageList').innerHTML=arr.map(p=>`<div class="item" onclick="openPackage('${escapeHtml(p.id)}')"><div><b>${escapeHtml(packageTitle(p))}</b><small>${escapeHtml(p.description||'')}</small></div><span class="arrow">›</span></div>`).join('')||'<p class="muted">No matching package found.</p>';
+}
+
+function openPackage(id){
+  const p=(catalog.packages||[]).find(x=>x.id===id);
+  if(!p)return;
+  $('detailContent').innerHTML=`<span class="pill">LEARNING PACKAGE</span><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.description||'')}</p><p class="muted">This package is listed in the supplied academy catalogue. Course files and lessons can be added to this section.</p>`;
+  showPage('detail');
+}
+
+function renderUniversities(q=''){
+  const arr=(universities.universities||[]).filter(u=>(u.name+' '+(u.abbr||'')+' '+(u.region||'')).toLowerCase().includes(q.toLowerCase()));
+  $('uniList').innerHTML=arr.map(u=>`<div class="item"><div><b>${escapeHtml(u.name)}</b><small>${escapeHtml(u.abbr||'')} · ${escapeHtml(u.region||u.location||'')}</small></div><span class="arrow">›</span></div>`).join('')||'<p class="muted">No matching university found.</p>';
+}
+
+$('courseSearch').addEventListener('input',e=>renderPackages(e.target.value));
+$('uniSearch').addEventListener('input',e=>renderUniversities(e.target.value));
+$('quickgrid').innerHTML=[
+  ['🎓','Freshman Courses','Common first-year university subjects'],
+  ['⚡','ECE','Electrical & Computer Engineering'],
+  ['📘','Grade 9–12','Secondary school study packages'],
+  ['📝','Entrance & Exit Exams','Exam preparation']
+].map(x=>`<div class="tile" onclick="showPage('courses')"><div class="ico">${x[0]}</div><b>${x[1]}</b><small>${x[2]}</small></div>`).join('');
+
+let quizStats=JSON.parse(localStorage.getItem('ecaQuizStats')||'{"attempts":0,"correct":0}');
+const questions=[
+  ['Which quantity is measured in volts?',['Current','Voltage','Resistance'],1],
+  ['What is the SI unit of force?',['Newton','Joule','Watt'],0],
+  ['Which device stores electric charge?',['Resistor','Capacitor','Diode'],1]
+];
+let qi=0;
+
+function drawQuestion(){
+  const q=questions[qi];
+  $('question').textContent=q[0];
+  $('answers').innerHTML=q[1].map((a,i)=>`<button class="answer" onclick="checkAnswer(${i})">${String.fromCharCode(65+i)}. ${a}</button>`).join('');
+  $('feedback').textContent='Choose an answer to check your understanding.';
+}
+
+function checkAnswer(i){
+  const q=questions[qi];
+  quizStats.attempts++;
+  if(i===q[2])quizStats.correct++;
+  localStorage.setItem('ecaQuizStats',JSON.stringify(quizStats));
+  updateProfileStats();
+  document.querySelectorAll('.answer').forEach((b,j)=>{
+    if(j===q[2])b.classList.add('correct');
+    else if(j===i)b.classList.add('wrong');
+    b.disabled=true;
+  });
+  $('feedback').textContent=i===q[2]?'Correct! Well done.':'Not quite. Review the correct answer and try again.';
+}
+
+function nextQuestion(){
+  qi=(qi+1)%questions.length;
+  drawQuestion();
+}
+
+let flipped=false;
+function flipCard(){
+  flipped=!flipped;
+  $('flash').textContent=flipped?'Electrical and Computer Engineering':'What does ECE stand for?';
+  $('flashHint').textContent=flipped?'Tap to see the question again.':'Tap this card to reveal the answer.';
+}
+
+const studyNotes=[
+  {title:'Ohm’s Law',tag:'ECE • Electronics',en:'Ohm’s Law relates voltage, current and resistance: V = I × R. If resistance stays constant, increasing voltage increases current.',am:'የኦም ሕግ ቮልቴጅን፣ ከረንትንና ሬዚስታንስን ያገናኛል፦ V = I × R። ሬዚስታንስ ቋሚ ከሆነ ቮልቴጅ ሲጨምር ከረንትም ይጨምራል።'},
+  {title:'Newton’s Second Law',tag:'Physics • Mechanics',en:'The net force on an object equals its mass multiplied by its acceleration: F = m × a.',am:'በአንድ ነገር ላይ የሚሰራው ጠቅላላ ኃይል ከስብስቡና ከፍጥነቱ ብዜት ጋር እኩል ነው፦ F = m × a።'},
+  {title:'First Law of Thermodynamics',tag:'Thermodynamics',en:'For a closed system, energy is conserved. A common form is Q − W = ΔU, where Q is heat added, W is work done by the system, and ΔU is the change in internal energy.',am:'ለClosed System ኃይል ይጠበቃል። በተለመደው ቅርጽ Q − W = ΔU ነው። Q ወደ ሲስተሙ የገባ ሙቀት፣ W በሲስተሙ የተሰራ ስራ፣ ΔU የInternal Energy ለውጥ ነው።'},
+  {title:'LTI Systems',tag:'Signals & Systems',en:'An LTI system is Linear and Time-Invariant. Linearity means superposition holds; time invariance means a time shift in the input causes the same shift in the output.',am:'LTI System ማለት Linear and Time-Invariant System ነው። Linearity የSuperposition መርህ መሟላት ሲሆን Time-Invariance በInput ላይ ያለ የጊዜ ሽግግር በOutput ላይም ተመሳሳይ ሽግግር እንዲያመጣ ማለት ነው።'}
+];
+
+function renderNotes(q=''){
+  const rows=studyNotes.map((n,i)=>({...n,index:i})).filter(n=>(n.title+' '+n.tag+' '+n.en+' '+n.am).toLowerCase().includes(q.toLowerCase()));
+  const saved=JSON.parse(localStorage.getItem('ecaSavedNotes')||'[]');
+  $('notesList').innerHTML=rows.map(n=>`<article class="note-card"><h4>${escapeHtml(n.title)}</h4><span class="muted">${escapeHtml(n.tag)}</span><p>${escapeHtml(lang==='en'?n.en:n.am)}</p><button class="softbtn" onclick="toggleSavedNote(${n.index})">${saved.includes(n.index)?(lang==='en'?'★ Saved':'★ ተቀምጧል'):(lang==='en'?'☆ Save note':'☆ ማስቀመጥ')}</button></article>`).join('')||'<p class="muted">No notes found.</p>';
+  updateProfileStats();
+}
+$('noteSearch').addEventListener('input',e=>renderNotes(e.target.value));
+renderNotes();
+
+const tutorData={
+  ohm:{en:'Ohm’s Law: V = I × R. Example: if I = 2 A and R = 5 Ω, then V = 2 × 5 = 10 V.',am:'የኦም ሕግ፦ V = I × R። I = 2 A እና R = 5 Ω ከሆነ V = 2 × 5 = 10 V ይሆናል።'},
+  newton:{en:'Newton’s Second Law: F = m × a. Example: m = 3 kg and a = 2 m/s² gives F = 6 N.',am:'የኒውተን ሁለተኛ ሕግ፦ F = m × a። m = 3 kg እና a = 2 m/s² ከሆነ F = 6 N ይሆናል።'},
+  thermo:{en:'For a closed system: Q − W = ΔU. Identify heat added and work done by the system, then calculate the change in internal energy.',am:'ለClosed System፦ Q − W = ΔU። መጀመሪያ ወደ ሲስተሙ የገባውን Heat እና በሲስተሙ የተሰራውን Work ለይ፤ ከዚያ Internal Energy ለውጥን አስላ።'},
+  signals:{en:'An LTI system must satisfy linearity and time invariance. For linearity, test additivity and homogeneity. For time invariance, compare the output for x(t − t₀) with y(t − t₀).',am:'LTI System Linearity እና Time-Invariance ማሟላት አለበት። Linearity ለመፈተሽ Additivity እና Homogeneity ተመልከት። Time-Invariance ለመፈተሽ x(t − t₀) የሚያመጣውን Output ከ y(t − t₀) ጋር አነጻጽር።'}
+};
+
+function askTutor(){
+  const a=tutorData[$('tutorTopic').value];
+  $('tutorAnswer').innerHTML=`<div class="bubble bot">${escapeHtml(lang==='en'?a.en:a.am)}</div>`;
+}
+
+function saveProfile(){
+  const name=$('studentName').value.trim();
+  if(!name){alert(lang==='en'?'Please enter a display name.':'እባክህ የሚታይ ስም አስገባ።');return;}
+  const profile={name,level:$('studyLevel').value};
+  localStorage.setItem('ecaProfile',JSON.stringify(profile));
+  renderProfile();
+  alert(lang==='en'?'Profile saved on this device.':'መገለጫው በዚህ ስልክ ተቀምጧል።');
+}
+
+function toggleSavedNote(i){
+  let saved=JSON.parse(localStorage.getItem('ecaSavedNotes')||'[]');
+  saved=saved.includes(i)?saved.filter(x=>x!==i):[...saved,i];
+  localStorage.setItem('ecaSavedNotes',JSON.stringify(saved));
+  renderNotes($('noteSearch').value);
+  renderSavedNotes();
+  updateProfileStats();
+}
+
+function renderSavedNotes(){
+  const saved=JSON.parse(localStorage.getItem('ecaSavedNotes')||'[]');
+  const html=saved.map(i=>{
+    const n=studyNotes[i];
+    if(!n)return '';
+    return `<div class="saved-row"><span>${escapeHtml(n.title)}</span><button class="softbtn" onclick="toggleSavedNote(${i})">${lang==='en'?'Remove':'አስወግድ'}</button></div>`;
+  }).join('');
+  $('savedNotesList').innerHTML=html||`<p class="muted">${lang==='en'?'No saved notes yet.':'ገና ማስታወሻ አልተቀመጠም።'}</p>`;
+}
+
+function updateProfileStats(){
+  if(!$('statAttempts'))return;
+  const a=quizStats.attempts||0,c=quizStats.correct||0,saved=JSON.parse(localStorage.getItem('ecaSavedNotes')||'[]');
+  $('statAttempts').textContent=a;
+  $('statCorrect').textContent=c;
+  $('statSaved').textContent=saved.length;
+  const pct=a?Math.round(c/a*100):0;
+  $('progressFill').style.width=pct+'%';
+  $('progressText').textContent=pct+'%';
+  renderSavedNotes();
+}
+
+function renderProfile(){
+  const profile=JSON.parse(localStorage.getItem('ecaProfile')||'null');
+  $('profileGreeting').textContent=profile?profile.name:(lang==='en'?'Student':'ተማሪ');
+  $('profileSubtitle').textContent=profile?profile.level:(lang==='en'?'Your learning activity on this device':'በዚህ ስልክ ያለህ የትምህርት እንቅስቃሴ');
+  if(profile){
+    $('studentName').value=profile.name;
+    $('studyLevel').value=profile.level;
+  }
+  updateProfileStats();
+}
+renderProfile();
+
+let activePdfUrl=null;
+let pdfHistory=JSON.parse(localStorage.getItem('ecaPdfHistory')||'[]');
+
+function renderPdfHistory(){
+  const host=$('pdfList');
+  if(!host)return;
+  host.innerHTML=pdfHistory.length?pdfHistory.map((p,i)=>`<div class="file-card"><b>📄 ${escapeHtml(p.name)}</b><div class="muted">${new Date(p.openedAt).toLocaleString()}</div><div class="file-actions"><button class="softbtn" onclick="reselectPdf()">Select file again</button><button class="softbtn" onclick="removePdfHistory(${i})">Remove</button></div></div>`).join(''):`<p class="muted">${lang==='en'?'No PDFs opened yet.':'ገና PDF አልተከፈተም።'}</p>`;
+}
+
+function reselectPdf(){$('pdfPicker').click();}
+function removePdfHistory(i){
+  pdfHistory.splice(i,1);
+  localStorage.setItem('ecaPdfHistory',JSON.stringify(pdfHistory));
+  renderPdfHistory();
+}
+
+$('pdfPicker').addEventListener('change',e=>{
+  const file=e.target.files&&e.target.files[0];
+  if(!file)return;
+  if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf')){
+    alert(lang==='en'?'Please choose a PDF file.':'እባክህ PDF ፋይል ምረጥ።');
+    e.target.value='';
+    return;
+  }
+  if(activePdfUrl)URL.revokeObjectURL(activePdfUrl);
+  activePdfUrl=URL.createObjectURL(file);
+  $('pdfViewer').innerHTML=`<div class="file-card"><b>${escapeHtml(file.name)}</b><div class="muted">${(file.size/1024/1024).toFixed(2)} MB</div><iframe class="pdf-frame" title="PDF reader"></iframe></div>`;
+  $('pdfViewer').querySelector('iframe').src=activePdfUrl;
+  pdfHistory=pdfHistory.filter(x=>x.name!==file.name);
+  pdfHistory.unshift({name:file.name,openedAt:Date.now()});
+  pdfHistory=pdfHistory.slice(0,12);
+  localStorage.setItem('ecaPdfHistory',JSON.stringify(pdfHistory));
+  renderPdfHistory();
+});
+renderPdfHistory();
+
+let authMode='register';
+function setAuthMode(mode){
+  authMode=mode;
+  const reg=mode==='register';
+  $('authName').style.display=reg?'block':'none';
+  $('confirmLabel').style.display=reg?'block':'none';
+  $('authConfirm').style.display=reg?'block':'none';
+  $('authSubmit').textContent=reg?'Create local account':'Log in';
+  $('authMessage').textContent='';
+}
+
+function readAccounts(){
+  try{return JSON.parse(localStorage.getItem('ecaLocalAccounts')||'[]');}
+  catch(e){return [];}
+}
+
+function bytesToHex(bytes){
+  return Array.from(new Uint8Array(bytes)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+async function passwordHash(password,saltHex){
+  if(!window.crypto||!window.crypto.subtle)throw new Error('Secure password hashing is unavailable in this app environment.');
+  const enc=new TextEncoder();
+  const salt=saltHex?new Uint8Array(saltHex.match(/.{2}/g).map(x=>parseInt(x,16))):crypto.getRandomValues(new Uint8Array(16));
+  const key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:120000,hash:'SHA-256'},key,256);
+  return {hash:bytesToHex(bits),salt:bytesToHex(salt)};
+}
+
+async function submitAuth(){
+  const email=$('authEmail').value.trim().toLowerCase();
+  const password=$('authPassword').value;
+  const msg=$('authMessage');
+  if(!email||!/^\S+@\S+\.\S+$/.test(email)){msg.textContent='Enter a valid email address.';return;}
+  if(password.length<8){msg.textContent='Use at least 8 characters for this demo password.';return;}
+  try{
+    const accounts=readAccounts();
+    if(authMode==='register'){
+      const name=$('authName').value.trim();
+      if(!name){msg.textContent='Enter your name.';return;}
+      if(password!==$('authConfirm').value){msg.textContent='Passwords do not match.';return;}
+      if(accounts.some(a=>a.email===email)){msg.textContent='This email already has a local account. Log in instead.';return;}
+      const hp=await passwordHash(password);
+      accounts.push({name,email,hash:hp.hash,salt:hp.salt,createdAt:Date.now()});
+      localStorage.setItem('ecaLocalAccounts',JSON.stringify(accounts));
+      localStorage.setItem('ecaLocalSession',email);
+      localStorage.setItem('ecaProfile',JSON.stringify({name,level:'University'}));
+      msg.textContent='Local demo account created.';
+    }else{
+      const account=accounts.find(a=>a.email===email);
+      if(!account){msg.textContent='No local account found. Register first on this device.';return;}
+      const hp=await passwordHash(password,account.salt);
+      if(hp.hash!==account.hash){msg.textContent='Incorrect password.';return;}
+      localStorage.setItem('ecaLocalSession',email);
+      localStorage.setItem('ecaProfile',JSON.stringify({name:account.name,level:'University'}));
+      msg.textContent='Logged in on this device.';
+    }
+    renderAuth();
+    renderProfile();
+  }catch(e){
+    msg.textContent=e.message||'Could not complete local account action.';
+  }
+}
+
+function renderAuth(){
+  const email=localStorage.getItem('ecaLocalSession');
+  const a=readAccounts().find(x=>x.email===email);
+  $('authForm').hidden=!!a;
+  $('signedInPanel').hidden=!a;
+  if(a){
+    $('signedInName').textContent='Welcome, '+a.name;
+    $('signedInEmail').textContent=a.email;
+  }else{
+    setAuthMode(authMode);
+  }
+  renderAdmin();
+}
+
+function logoutLocal(){
+  localStorage.removeItem('ecaLocalSession');
+  $('authPassword').value='';
+  $('authConfirm').value='';
+  renderAuth();
+  showPage('account');
+}
+
+function demoCourses(){
+  try{return JSON.parse(localStorage.getItem('ecaDemoCourses')||'[]');}
+  catch(e){return [];}
+}
+
+function demoAnnouncements(){
+  try{return JSON.parse(localStorage.getItem('ecaDemoAnnouncements')||'[]');}
+  catch(e){return [];}
+}
+
+function renderAdmin(){
+  if(!$('adminStudents'))return;
+  $('adminStudents').textContent=readAccounts().length;
+  $('adminCourses').textContent=(catalog.packages||[]).length+demoCourses().length;
+  $('adminNotes').textContent=studyNotes.length;
+  $('adminAnnouncements').textContent=demoAnnouncements().length;
+  $('adminCourseList').innerHTML=demoCourses().map(x=>`<div class="saved-row">${escapeHtml(x)} <span class="pill">LOCAL</span></div>`).join('')||'<p class="muted">No demo courses added.</p>';
+  $('adminAnnouncementList').innerHTML=demoAnnouncements().map(x=>`<div class="note-card">${escapeHtml(x)}</div>`).join('')||'<p class="muted">No demo announcements.</p>';
+}
+
+function addDemoCourse(){
+  const v=$('adminCourseTitle').value.trim();
+  if(!v)return;
+  const a=demoCourses();
+  a.push(v);
+  localStorage.setItem('ecaDemoCourses',JSON.stringify(a));
+  $('adminCourseTitle').value='';
+  renderAdmin();
+}
+
+function addDemoAnnouncement(){
+  const v=$('adminAnnouncement').value.trim();
+  if(!v)return;
+  const a=demoAnnouncements();
+  a.unshift(v);
+  localStorage.setItem('ecaDemoAnnouncements',JSON.stringify(a.slice(0,20)));
+  $('adminAnnouncement').value='';
+  renderAdmin();
+}
+
+renderAuth();
+Promise.all([
+  fetch('catalog.json').then(r=>r.json()).catch(()=>({packages:[]})),
+  fetch('universities.json').then(r=>r.json()).catch(()=>({universities:[]}))
+]).then(([c,u])=>{
+  catalog=c;
+  universities=u;
+  renderPackages();
+  renderUniversities();
+  renderAdmin();
+});
+drawQuestion();
+</script>
+</body>
+</html>
