@@ -8,6 +8,7 @@
 <style>
 :root{--navy:#08172e;--navy2:#102747;--gold:#e8b84d;--ink:#f6f3eb;--muted:#b7c2d2;--panel:#122943;--line:#29425e}
 *{box-sizing:border-box}
+html,body{overflow-x:hidden;max-width:100%}
 body{margin:0;background:linear-gradient(160deg,#071326,#0c203b 55%,#08172e);color:var(--ink);font-family:system-ui,-apple-system,'Noto Sans Ethiopic',sans-serif;min-height:100vh}
 header{padding:22px 18px 15px;position:sticky;top:0;background:#08172eee;backdrop-filter:blur(14px);z-index:3;border-bottom:1px solid #ffffff12}
 .brand{display:flex;align-items:center;gap:12px}
@@ -37,9 +38,8 @@ header{padding:22px 18px 15px;position:sticky;top:0;background:#08172eee;backdro
 .item b{font-size:14px}
 .item small{display:block;color:var(--muted);margin-top:4px}
 .arrow{color:var(--gold);font-size:20px}
-.tabs{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#08172ef2;border-top:1px solid #ffffff20;display:flex;justify-content:flex-start;gap:4px;overflow-x:auto;padding:9px 8px calc(9px + env(safe-area-inset-bottom));backdrop-filter:blur(15px);scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tab{flex:0 0 auto;color:#9eafc3;background:none;border:0;font-size:11px;display:grid;gap:3px;justify-items:center;min-width:64px;padding:2px 4px}
+.tabs{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#08172ef2;border-top:1px solid #ffffff20;display:flex;justify-content:flex-start;gap:4px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:9px 6px calc(9px + env(safe-area-inset-bottom));backdrop-filter:blur(15px)}
+.tab{color:#9eafc3;background:none;border:0;font-size:11px;display:grid;gap:3px;justify-items:center;flex:0 0 auto;min-width:64px}
 .tab span{font-size:20px}
 .tab.active{color:var(--gold)}
 .page{display:none}
@@ -78,6 +78,8 @@ header{padding:22px 18px 15px;position:sticky;top:0;background:#08172eee;backdro
 .admin-stat{background:#10243c;border:1px solid var(--line);padding:13px;border-radius:12px}
 .admin-stat b{display:block;color:var(--gold);font-size:22px}
 .danger-note{border-color:#b77b56;background:#633b251c;color:#f0c7a7}
+.detail ul{padding-left:18px;margin:8px 0}
+.detail li{margin:6px 0}
 </style>
 </head>
 <body>
@@ -164,9 +166,7 @@ header{padding:22px 18px 15px;position:sticky;top:0;background:#08172eee;backdro
         <option value="signals">LTI Systems</option>
       </select>
       <button class="goldbtn" onclick="askTutor()" id="askTutorBtn">Explain topic</button>
-      <div class="chatbox" id="tutorAnswer">
-        <div class="bubble bot">Select a topic, then tap Explain topic.</div>
-      </div>
+      <div class="chatbox" id="tutorAnswer"><div class="bubble bot">Select a topic, then tap Explain topic.</div></div>
     </div>
   </section>
 
@@ -289,7 +289,7 @@ header{padding:22px 18px 15px;position:sticky;top:0;background:#08172eee;backdro
   </section>
 
   <section id="detail" class="page">
-    <button class="back" onclick="showPage('courses')">← Back</button>
+    <button class="back" id="detailBackBtn" onclick="goBackFromDetail()">← Back</button>
     <div class="detail" id="detailContent"></div>
   </section>
 
@@ -309,23 +309,29 @@ header{padding:22px 18px 15px;position:sticky;top:0;background:#08172eee;backdro
 </nav>
 
 <script>
-let lang='en',catalog={packages:[]},universities={universities:[]};
+let lang='en',catalog={packages:[],courses:[],learning_resources:[]},universities={universities:[]},detailBackPage='courses';
 const $=id=>document.getElementById(id);
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function safeJson(key,fallback){try{const v=localStorage.getItem(key);return v?JSON.parse(v):fallback;}catch(e){return fallback;}}
+
 const words={
   en:{tagline:'Learn • Practice • Succeed',welcomeTag:'YOUR LEARNING SPACE',welcome:'Build your future with knowledge.',welcomeText:'Study resources, practice tools and university guidance — together in one place.',explore:'Explore courses →',quick:'Quick access',toolsTitle:'Study tools',coursesTitle:'Learning packages',uniTitle:'Ethiopian Universities',toolsHeading:'Study tools',settingsTitle:'Settings',home:'Home',courses:'Courses',universities:'Universities',tools:'Tools',settings:'Settings',notes:'Notes',profile:'Profile',pdfs:'PDFs',search:'Search…'},
   am:{tagline:'ተማር • ተለማመድ • ተሳካ',welcomeTag:'የትምህርት ቦታህ',welcome:'ወደፊትህን በእውቀት ገንባ።',welcomeText:'የትምህርት መርጃዎች፣ ልምምዶችና የዩኒቨርሲቲ መረጃዎች በአንድ ቦታ።',explore:'ትምህርቶችን ክፈት →',quick:'ፈጣን መዳረሻ',toolsTitle:'የትምህርት መሳሪያዎች',coursesTitle:'የትምህርት ፓኬጆች',uniTitle:'የኢትዮጵያ ዩኒቨርሲቲዎች',toolsHeading:'የትምህርት መሳሪያዎች',settingsTitle:'ቅንብሮች',home:'ቤት',courses:'ትምህርቶች',universities:'ዩኒቨርሲቲ',tools:'መሳሪያዎች',settings:'ቅንብሮች',notes:'ማስታወሻዎች',profile:'መገለጫ',pdfs:'PDF',search:'ፈልግ…'}
 };
 
-function escapeHtml(s){
-  return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
 function showPage(p){
   document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
-  $(p).classList.add('active');
+  if($(p))$(p).classList.add('active');
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.page===p));
   window.scrollTo(0,0);
 }
+function goBackFromDetail(){showPage(detailBackPage||'courses');}
+window.handleAndroidBack=function(){
+  const active=document.querySelector('.page.active')?.id||'home';
+  if(active==='detail'){goBackFromDetail();return true;}
+  if(active!=='home'){showPage('home');return true;}
+  return false;
+};
 
 function toggleLang(){
   lang=lang==='en'?'am':'en';
@@ -364,23 +370,55 @@ function toggleLang(){
   renderProfile();
 }
 
-function packageTitle(p){return p.shortName||p.name||p.id}
-
+function packageTitle(p){return p.shortName||p.name||p.id;}
 function renderPackages(q=''){
-  const arr=(catalog.packages||[]).filter(p=>(p.name+' '+(p.description||'')+' '+(p.shortName||'')).toLowerCase().includes(q.toLowerCase()));
+  const pkgs=catalog.packages||[];
+  const arr=pkgs.filter(p=>(p.name+' '+p.description+' '+p.shortName).toLowerCase().includes(q.toLowerCase()));
   $('packageList').innerHTML=arr.map(p=>`<div class="item" onclick="openPackage('${escapeHtml(p.id)}')"><div><b>${escapeHtml(packageTitle(p))}</b><small>${escapeHtml(p.description||'')}</small></div><span class="arrow">›</span></div>`).join('')||'<p class="muted">No matching package found.</p>';
 }
-
 function openPackage(id){
   const p=(catalog.packages||[]).find(x=>x.id===id);
   if(!p)return;
-  $('detailContent').innerHTML=`<span class="pill">LEARNING PACKAGE</span><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.description||'')}</p><p class="muted">This package is listed in the supplied academy catalogue. Course files and lessons can be added to this section.</p>`;
+  detailBackPage='courses';
+  const courses=(catalog.courses||[]).filter(c=>c.packageId===id);
+  const resources=(catalog.learning_resources||[]).filter(r=>r.packageId===id&&r.published!==false);
+  let html=`<span class="pill">LEARNING PACKAGE</span><h3>${escapeHtml(p.name)}</h3><p>${escapeHtml(p.description||'')}</p>`;
+  if(courses.length){
+    html+=`<h4>Courses (${courses.length})</h4>`+courses.map(c=>`<div class="note-card"><h4>${escapeHtml(c.name)}${c.code?' ('+escapeHtml(c.code)+')':''}</h4><p>${escapeHtml(c.description||'')}</p></div>`).join('');
+  }
+  if(resources.length){
+    html+=`<h4>Study Resources (${resources.length})</h4>`+resources.map(r=>`<div class="note-card"><h4>${escapeHtml(r.title)}</h4><span class="pill">${escapeHtml(r.hub||'resource')}</span>${r.bodyMd?`<p style="white-space:pre-line">${escapeHtml(r.bodyMd)}</p>`:''}</div>`).join('');
+  }
+  if(!courses.length&&!resources.length){
+    html+=`<p class="muted">This package is listed in the academy catalogue. Course files can be added in future updates.</p>`;
+  }
+  $('detailContent').innerHTML=html;
   showPage('detail');
 }
 
 function renderUniversities(q=''){
-  const arr=(universities.universities||[]).filter(u=>(u.name+' '+(u.abbr||'')+' '+(u.region||'')).toLowerCase().includes(q.toLowerCase()));
-  $('uniList').innerHTML=arr.map(u=>`<div class="item"><div><b>${escapeHtml(u.name)}</b><small>${escapeHtml(u.abbr||'')} · ${escapeHtml(u.region||u.location||'')}</small></div><span class="arrow">›</span></div>`).join('')||'<p class="muted">No matching university found.</p>';
+  const list=universities.universities||[];
+  const arr=list.filter(u=>(u.name+' '+(u.abbr||'')+' '+(u.region||'')).toLowerCase().includes(q.toLowerCase()));
+  $('uniList').innerHTML=arr.map(u=>`<div class="item" onclick="openUniversity('${escapeHtml(u.id)}')"><div><b>${escapeHtml(u.name)}</b><small>${escapeHtml(u.abbr||'')} · ${escapeHtml(u.region||u.location||'')}</small></div><span class="arrow">›</span></div>`).join('')||'<p class="muted">No matching university found.</p>';
+}
+function openUniversity(id){
+  const u=(universities.universities||[]).find(x=>x.id===id);
+  if(!u)return;
+  detailBackPage='universities';
+  const listHtml=(arr)=>arr&&arr.length?`<ul>${arr.map(x=>`<li>${escapeHtml(x)}</li>`).join('')}</ul>`:'';
+  $('detailContent').innerHTML=`
+    <span class="pill">${escapeHtml(u.abbr||'UNIVERSITY')} · ${escapeHtml(u.region||'')}</span>
+    <h3>${escapeHtml(u.name)}</h3>
+    <p class="muted">${escapeHtml(u.location||'')}${u.founded?' · Founded '+escapeHtml(u.founded):''}${u.elevationM?' · '+escapeHtml(u.elevationM)+'m':''}</p>
+    ${u.distanceNote?`<p>${escapeHtml(u.distanceNote)}</p>`:''}
+    ${u.campuses?`<h4>Campuses</h4><p>${escapeHtml(u.campuses)}</p>`:''}
+    ${u.knownFor&&u.knownFor.length?`<h4>Known For</h4>${listHtml(u.knownFor)}`:''}
+    ${u.whatToExpect&&u.whatToExpect.length?`<h4>What To Expect</h4>${listHtml(u.whatToExpect)}`:''}
+    ${u.tips&&u.tips.length?`<h4>Tips</h4>${listHtml(u.tips)}`:''}
+    ${u.studentFit?`<h4>Who It Fits</h4><p>${escapeHtml(u.studentFit)}</p>`:''}
+    ${u.website?`<p><a href="${escapeHtml(u.website)}" style="color:var(--gold)">Visit official website ↗</a></p>`:''}
+  `;
+  showPage('detail');
 }
 
 $('courseSearch').addEventListener('input',e=>renderPackages(e.target.value));
@@ -392,21 +430,20 @@ $('quickgrid').innerHTML=[
   ['📝','Entrance & Exit Exams','Exam preparation']
 ].map(x=>`<div class="tile" onclick="showPage('courses')"><div class="ico">${x[0]}</div><b>${x[1]}</b><small>${x[2]}</small></div>`).join('');
 
-let quizStats=JSON.parse(localStorage.getItem('ecaQuizStats')||'{"attempts":0,"correct":0}');
+let quizStats=safeJson('ecaQuizStats',{attempts:0,correct:0});
+if(!quizStats||typeof quizStats.attempts!=='number')quizStats={attempts:0,correct:0};
 const questions=[
   ['Which quantity is measured in volts?',['Current','Voltage','Resistance'],1],
   ['What is the SI unit of force?',['Newton','Joule','Watt'],0],
   ['Which device stores electric charge?',['Resistor','Capacitor','Diode'],1]
 ];
 let qi=0;
-
 function drawQuestion(){
   const q=questions[qi];
   $('question').textContent=q[0];
   $('answers').innerHTML=q[1].map((a,i)=>`<button class="answer" onclick="checkAnswer(${i})">${String.fromCharCode(65+i)}. ${a}</button>`).join('');
   $('feedback').textContent='Choose an answer to check your understanding.';
 }
-
 function checkAnswer(i){
   const q=questions[qi];
   quizStats.attempts++;
@@ -420,12 +457,7 @@ function checkAnswer(i){
   });
   $('feedback').textContent=i===q[2]?'Correct! Well done.':'Not quite. Review the correct answer and try again.';
 }
-
-function nextQuestion(){
-  qi=(qi+1)%questions.length;
-  drawQuestion();
-}
-
+function nextQuestion(){qi=(qi+1)%questions.length;drawQuestion();}
 let flipped=false;
 function flipCard(){
   flipped=!flipped;
@@ -439,10 +471,9 @@ const studyNotes=[
   {title:'First Law of Thermodynamics',tag:'Thermodynamics',en:'For a closed system, energy is conserved. A common form is Q − W = ΔU, where Q is heat added, W is work done by the system, and ΔU is the change in internal energy.',am:'ለClosed System ኃይል ይጠበቃል። በተለመደው ቅርጽ Q − W = ΔU ነው። Q ወደ ሲስተሙ የገባ ሙቀት፣ W በሲስተሙ የተሰራ ስራ፣ ΔU የInternal Energy ለውጥ ነው።'},
   {title:'LTI Systems',tag:'Signals & Systems',en:'An LTI system is Linear and Time-Invariant. Linearity means superposition holds; time invariance means a time shift in the input causes the same shift in the output.',am:'LTI System ማለት Linear and Time-Invariant System ነው። Linearity የSuperposition መርህ መሟላት ሲሆን Time-Invariance በInput ላይ ያለ የጊዜ ሽግግር በOutput ላይም ተመሳሳይ ሽግግር እንዲያመጣ ማለት ነው።'}
 ];
-
 function renderNotes(q=''){
   const rows=studyNotes.map((n,i)=>({...n,index:i})).filter(n=>(n.title+' '+n.tag+' '+n.en+' '+n.am).toLowerCase().includes(q.toLowerCase()));
-  const saved=JSON.parse(localStorage.getItem('ecaSavedNotes')||'[]');
+  const saved=safeJson('ecaSavedNotes',[]);
   $('notesList').innerHTML=rows.map(n=>`<article class="note-card"><h4>${escapeHtml(n.title)}</h4><span class="muted">${escapeHtml(n.tag)}</span><p>${escapeHtml(lang==='en'?n.en:n.am)}</p><button class="softbtn" onclick="toggleSavedNote(${n.index})">${saved.includes(n.index)?(lang==='en'?'★ Saved':'★ ተቀምጧል'):(lang==='en'?'☆ Save note':'☆ ማስቀመጥ')}</button></article>`).join('')||'<p class="muted">No notes found.</p>';
   updateProfileStats();
 }
@@ -455,7 +486,6 @@ const tutorData={
   thermo:{en:'For a closed system: Q − W = ΔU. Identify heat added and work done by the system, then calculate the change in internal energy.',am:'ለClosed System፦ Q − W = ΔU። መጀመሪያ ወደ ሲስተሙ የገባውን Heat እና በሲስተሙ የተሰራውን Work ለይ፤ ከዚያ Internal Energy ለውጥን አስላ።'},
   signals:{en:'An LTI system must satisfy linearity and time invariance. For linearity, test additivity and homogeneity. For time invariance, compare the output for x(t − t₀) with y(t − t₀).',am:'LTI System Linearity እና Time-Invariance ማሟላት አለበት። Linearity ለመፈተሽ Additivity እና Homogeneity ተመልከት። Time-Invariance ለመፈተሽ x(t − t₀) የሚያመጣውን Output ከ y(t − t₀) ጋር አነጻጽር።'}
 };
-
 function askTutor(){
   const a=tutorData[$('tutorTopic').value];
   $('tutorAnswer').innerHTML=`<div class="bubble bot">${escapeHtml(lang==='en'?a.en:a.am)}</div>`;
@@ -469,29 +499,24 @@ function saveProfile(){
   renderProfile();
   alert(lang==='en'?'Profile saved on this device.':'መገለጫው በዚህ ስልክ ተቀምጧል።');
 }
-
 function toggleSavedNote(i){
-  let saved=JSON.parse(localStorage.getItem('ecaSavedNotes')||'[]');
+  let saved=safeJson('ecaSavedNotes',[]);
   saved=saved.includes(i)?saved.filter(x=>x!==i):[...saved,i];
   localStorage.setItem('ecaSavedNotes',JSON.stringify(saved));
   renderNotes($('noteSearch').value);
   renderSavedNotes();
   updateProfileStats();
 }
-
 function renderSavedNotes(){
-  const saved=JSON.parse(localStorage.getItem('ecaSavedNotes')||'[]');
-  const html=saved.map(i=>{
+  const saved=safeJson('ecaSavedNotes',[]);
+  $('savedNotesList').innerHTML=saved.length?saved.filter(i=>studyNotes[i]).map(i=>{
     const n=studyNotes[i];
-    if(!n)return '';
     return `<div class="saved-row"><span>${escapeHtml(n.title)}</span><button class="softbtn" onclick="toggleSavedNote(${i})">${lang==='en'?'Remove':'አስወግድ'}</button></div>`;
-  }).join('');
-  $('savedNotesList').innerHTML=html||`<p class="muted">${lang==='en'?'No saved notes yet.':'ገና ማስታወሻ አልተቀመጠም።'}</p>`;
+  }).join(''):`<p class="muted">${lang==='en'?'No saved notes yet.':'ገና ማስታወሻ አልተቀመጠም።'}</p>`;
 }
-
 function updateProfileStats(){
   if(!$('statAttempts'))return;
-  const a=quizStats.attempts||0,c=quizStats.correct||0,saved=JSON.parse(localStorage.getItem('ecaSavedNotes')||'[]');
+  const a=quizStats.attempts||0,c=quizStats.correct||0,saved=safeJson('ecaSavedNotes',[]);
   $('statAttempts').textContent=a;
   $('statCorrect').textContent=c;
   $('statSaved').textContent=saved.length;
@@ -500,35 +525,27 @@ function updateProfileStats(){
   $('progressText').textContent=pct+'%';
   renderSavedNotes();
 }
-
 function renderProfile(){
-  const profile=JSON.parse(localStorage.getItem('ecaProfile')||'null');
+  const profile=safeJson('ecaProfile',null);
   $('profileGreeting').textContent=profile?profile.name:(lang==='en'?'Student':'ተማሪ');
   $('profileSubtitle').textContent=profile?profile.level:(lang==='en'?'Your learning activity on this device':'በዚህ ስልክ ያለህ የትምህርት እንቅስቃሴ');
-  if(profile){
-    $('studentName').value=profile.name;
-    $('studyLevel').value=profile.level;
-  }
+  if(profile){$('studentName').value=profile.name;$('studyLevel').value=profile.level;}
   updateProfileStats();
 }
 renderProfile();
 
-let activePdfUrl=null;
-let pdfHistory=JSON.parse(localStorage.getItem('ecaPdfHistory')||'[]');
-
+let activePdfUrl=null,pdfHistory=safeJson('ecaPdfHistory',[]);
 function renderPdfHistory(){
   const host=$('pdfList');
   if(!host)return;
   host.innerHTML=pdfHistory.length?pdfHistory.map((p,i)=>`<div class="file-card"><b>📄 ${escapeHtml(p.name)}</b><div class="muted">${new Date(p.openedAt).toLocaleString()}</div><div class="file-actions"><button class="softbtn" onclick="reselectPdf()">Select file again</button><button class="softbtn" onclick="removePdfHistory(${i})">Remove</button></div></div>`).join(''):`<p class="muted">${lang==='en'?'No PDFs opened yet.':'ገና PDF አልተከፈተም።'}</p>`;
 }
-
 function reselectPdf(){$('pdfPicker').click();}
 function removePdfHistory(i){
   pdfHistory.splice(i,1);
   localStorage.setItem('ecaPdfHistory',JSON.stringify(pdfHistory));
   renderPdfHistory();
 }
-
 $('pdfPicker').addEventListener('change',e=>{
   const file=e.target.files&&e.target.files[0];
   if(!file)return;
@@ -559,33 +576,22 @@ function setAuthMode(mode){
   $('authSubmit').textContent=reg?'Create local account':'Log in';
   $('authMessage').textContent='';
 }
-
-function readAccounts(){
-  try{return JSON.parse(localStorage.getItem('ecaLocalAccounts')||'[]');}
-  catch(e){return [];}
-}
-
-function bytesToHex(bytes){
-  return Array.from(new Uint8Array(bytes)).map(b=>b.toString(16).padStart(2,'0')).join('');
-}
-
+function readAccounts(){return safeJson('ecaLocalAccounts',[]);}
+function bytesToHex(bytes){return Array.from(new Uint8Array(bytes)).map(b=>b.toString(16).padStart(2,'0')).join('');}
 async function passwordHash(password,saltHex){
-  if(!window.crypto||!window.crypto.subtle)throw new Error('Secure password hashing is unavailable in this app environment.');
+  if(!crypto.subtle)throw new Error('Secure password hashing is unavailable in this app environment.');
   const enc=new TextEncoder();
   const salt=saltHex?new Uint8Array(saltHex.match(/.{2}/g).map(x=>parseInt(x,16))):crypto.getRandomValues(new Uint8Array(16));
   const key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);
   const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:120000,hash:'SHA-256'},key,256);
   return {hash:bytesToHex(bits),salt:bytesToHex(salt)};
 }
-
 async function submitAuth(){
-  const email=$('authEmail').value.trim().toLowerCase();
-  const password=$('authPassword').value;
-  const msg=$('authMessage');
+  const email=$('authEmail').value.trim().toLowerCase(),password=$('authPassword').value,msg=$('authMessage');
   if(!email||!/^\S+@\S+\.\S+$/.test(email)){msg.textContent='Enter a valid email address.';return;}
   if(password.length<8){msg.textContent='Use at least 8 characters for this demo password.';return;}
   try{
-    const accounts=readAccounts();
+    let accounts=readAccounts();
     if(authMode==='register'){
       const name=$('authName').value.trim();
       if(!name){msg.textContent='Enter your name.';return;}
@@ -612,21 +618,16 @@ async function submitAuth(){
     msg.textContent=e.message||'Could not complete local account action.';
   }
 }
-
 function renderAuth(){
-  const email=localStorage.getItem('ecaLocalSession');
-  const a=readAccounts().find(x=>x.email===email);
+  const email=localStorage.getItem('ecaLocalSession'),a=readAccounts().find(x=>x.email===email);
   $('authForm').hidden=!!a;
   $('signedInPanel').hidden=!a;
   if(a){
     $('signedInName').textContent='Welcome, '+a.name;
     $('signedInEmail').textContent=a.email;
-  }else{
-    setAuthMode(authMode);
-  }
+  }else setAuthMode(authMode);
   renderAdmin();
 }
-
 function logoutLocal(){
   localStorage.removeItem('ecaLocalSession');
   $('authPassword').value='';
@@ -634,17 +635,8 @@ function logoutLocal(){
   renderAuth();
   showPage('account');
 }
-
-function demoCourses(){
-  try{return JSON.parse(localStorage.getItem('ecaDemoCourses')||'[]');}
-  catch(e){return [];}
-}
-
-function demoAnnouncements(){
-  try{return JSON.parse(localStorage.getItem('ecaDemoAnnouncements')||'[]');}
-  catch(e){return [];}
-}
-
+function demoCourses(){return safeJson('ecaDemoCourses',[]);}
+function demoAnnouncements(){return safeJson('ecaDemoAnnouncements',[]);}
 function renderAdmin(){
   if(!$('adminStudents'))return;
   $('adminStudents').textContent=readAccounts().length;
@@ -654,7 +646,6 @@ function renderAdmin(){
   $('adminCourseList').innerHTML=demoCourses().map(x=>`<div class="saved-row">${escapeHtml(x)} <span class="pill">LOCAL</span></div>`).join('')||'<p class="muted">No demo courses added.</p>';
   $('adminAnnouncementList').innerHTML=demoAnnouncements().map(x=>`<div class="note-card">${escapeHtml(x)}</div>`).join('')||'<p class="muted">No demo announcements.</p>';
 }
-
 function addDemoCourse(){
   const v=$('adminCourseTitle').value.trim();
   if(!v)return;
@@ -664,7 +655,6 @@ function addDemoCourse(){
   $('adminCourseTitle').value='';
   renderAdmin();
 }
-
 function addDemoAnnouncement(){
   const v=$('adminAnnouncement').value.trim();
   if(!v)return;
@@ -674,14 +664,14 @@ function addDemoAnnouncement(){
   $('adminAnnouncement').value='';
   renderAdmin();
 }
-
 renderAuth();
+
 Promise.all([
-  fetch('catalog.json').then(r=>r.json()).catch(()=>({packages:[]})),
-  fetch('universities.json').then(r=>r.json()).catch(()=>({universities:[]}))
+  fetch('catalog.json').then(r=>r.ok?r.json():{packages:[],courses:[],learning_resources:[]}).catch(()=>({packages:[],courses:[],learning_resources:[]})),
+  fetch('universities.json').then(r=>r.ok?r.json():{universities:[]}).catch(()=>({universities:[]}))
 ]).then(([c,u])=>{
-  catalog=c;
-  universities=u;
+  catalog=c||{packages:[],courses:[],learning_resources:[]};
+  universities=u||{universities:[]};
   renderPackages();
   renderUniversities();
   renderAdmin();
